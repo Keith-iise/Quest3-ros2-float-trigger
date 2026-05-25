@@ -186,6 +186,42 @@ class Quest3WebXRServer(Node):
         except Exception as e:
             logger.error(f"Error processing Quest 3 data: {e}")
     
+    # async def publish_headset_data(self):
+    #     """Publish headset transform data"""
+    #     try:
+    #         headset_data = self.controller_data['headset']
+    #         if not headset_data['position'] or not headset_data['rotation']:
+    #             return
+            
+    #         # Create TransformStamped message
+    #         transform_msg = TransformStamped()
+    #         transform_msg.header.stamp = self.get_clock().now().to_msg()
+    #         transform_msg.header.frame_id = 'world'
+    #         transform_msg.child_frame_id = 'quest3_headset'
+            
+    #         # Set translation
+    #         pos = headset_data['position']
+    #         transform_msg.transform.translation.x = pos.get('x', 0.0)
+    #         transform_msg.transform.translation.y = pos.get('y', 0.0)
+    #         transform_msg.transform.translation.z = pos.get('z', 0.0)
+            
+    #         # Set rotation
+    #         rot = headset_data['rotation']
+    #         transform_msg.transform.rotation.x = rot.get('x', 0.0)
+    #         transform_msg.transform.rotation.y = rot.get('y', 0.0)
+    #         transform_msg.transform.rotation.z = rot.get('z', 0.0)
+    #         transform_msg.transform.rotation.w = rot.get('w', 1.0)
+            
+    #         # Publish to topic
+    #         self.headset_transform_pub.publish(transform_msg)
+            
+    #         # Publish to TF
+    #         self.tf_broadcaster.sendTransform(transform_msg)
+            
+    #         logger.debug(f"Published headset transform: pos({pos.get('x', 0):.3f}, {pos.get('y', 0):.3f}, {pos.get('z', 0):.3f})")
+            
+    #     except Exception as e:
+    #         logger.error(f"Error publishing headset data: {e}")
     async def publish_headset_data(self):
         """Publish headset transform data"""
         try:
@@ -199,18 +235,18 @@ class Quest3WebXRServer(Node):
             transform_msg.header.frame_id = 'world'
             transform_msg.child_frame_id = 'quest3_headset'
             
-            # Set translation
+            # Set translation 👉 这里全部强转 float
             pos = headset_data['position']
-            transform_msg.transform.translation.x = pos.get('x', 0.0)
-            transform_msg.transform.translation.y = pos.get('y', 0.0)
-            transform_msg.transform.translation.z = pos.get('z', 0.0)
+            transform_msg.transform.translation.x = float(pos.get('x', 0.0))
+            transform_msg.transform.translation.y = float(pos.get('y', 0.0))
+            transform_msg.transform.translation.z = float(pos.get('z', 0.0))
             
-            # Set rotation
+            # Set rotation 👉 这里全部强转 float
             rot = headset_data['rotation']
-            transform_msg.transform.rotation.x = rot.get('x', 0.0)
-            transform_msg.transform.rotation.y = rot.get('y', 0.0)
-            transform_msg.transform.rotation.z = rot.get('z', 0.0)
-            transform_msg.transform.rotation.w = rot.get('w', 1.0)
+            transform_msg.transform.rotation.x = float(rot.get('x', 0.0))
+            transform_msg.transform.rotation.y = float(rot.get('y', 0.0))
+            transform_msg.transform.rotation.z = float(rot.get('z', 0.0))
+            transform_msg.transform.rotation.w = float(rot.get('w', 1.0))
             
             # Publish to topic
             self.headset_transform_pub.publish(transform_msg)
@@ -222,7 +258,49 @@ class Quest3WebXRServer(Node):
             
         except Exception as e:
             logger.error(f"Error publishing headset data: {e}")
-    
+
+    # async def publish_controller_data(self, controller):
+    #     """Publish controller transform and button data"""
+    #     try:
+    #         controller_data = self.controller_data[controller]
+    #         if not controller_data['position'] or not controller_data['rotation']:
+    #             return
+            
+    #         # Create TransformStamped message
+    #         transform_msg = TransformStamped()
+    #         transform_msg.header.stamp = self.get_clock().now().to_msg()
+    #         transform_msg.header.frame_id = 'quest3_headset'  # Relative to headset
+    #         transform_msg.child_frame_id = f'quest3_{controller}_controller'
+            
+    #         # Set translation
+    #         pos = controller_data['position']
+    #         transform_msg.transform.translation.x = pos.get('x', 0.0)
+    #         transform_msg.transform.translation.y = pos.get('y', 0.0)
+    #         transform_msg.transform.translation.z = pos.get('z', 0.0)
+            
+    #         # Set rotation
+    #         rot = controller_data['rotation']
+    #         transform_msg.transform.rotation.x = rot.get('x', 0.0)
+    #         transform_msg.transform.rotation.y = rot.get('y', 0.0)
+    #         transform_msg.transform.rotation.z = rot.get('z', 0.0)
+    #         transform_msg.transform.rotation.w = rot.get('w', 1.0)
+            
+    #         # Publish transform to topic
+    #         if controller == 'left':
+    #             self.left_controller_transform_pub.publish(transform_msg)
+    #         else:
+    #             self.right_controller_transform_pub.publish(transform_msg)
+            
+    #         # Publish to TF
+    #         self.tf_broadcaster.sendTransform(transform_msg)
+            
+    #         # Publish button data as Joy message
+    #         await self.publish_controller_buttons(controller, controller_data['buttons'])
+            
+    #         logger.debug(f"Published {controller} controller transform: pos({pos.get('x', 0):.3f}, {pos.get('y', 0):.3f}, {pos.get('z', 0):.3f})")
+            
+    #     except Exception as e:
+    #         logger.error(f"Error publishing {controller} controller data: {e}")
     async def publish_controller_data(self, controller):
         """Publish controller transform and button data"""
         try:
@@ -236,18 +314,18 @@ class Quest3WebXRServer(Node):
             transform_msg.header.frame_id = 'quest3_headset'  # Relative to headset
             transform_msg.child_frame_id = f'quest3_{controller}_controller'
             
-            # Set translation
+            # Set translation 👉 这里全部强转 float
             pos = controller_data['position']
-            transform_msg.transform.translation.x = pos.get('x', 0.0)
-            transform_msg.transform.translation.y = pos.get('y', 0.0)
-            transform_msg.transform.translation.z = pos.get('z', 0.0)
+            transform_msg.transform.translation.x = float(pos.get('x', 0.0))
+            transform_msg.transform.translation.y = float(pos.get('y', 0.0))
+            transform_msg.transform.translation.z = float(pos.get('z', 0.0))
             
-            # Set rotation
+            # Set rotation 👉 这里全部强转 float
             rot = controller_data['rotation']
-            transform_msg.transform.rotation.x = rot.get('x', 0.0)
-            transform_msg.transform.rotation.y = rot.get('y', 0.0)
-            transform_msg.transform.rotation.z = rot.get('z', 0.0)
-            transform_msg.transform.rotation.w = rot.get('w', 1.0)
+            transform_msg.transform.rotation.x = float(rot.get('x', 0.0))
+            transform_msg.transform.rotation.y = float(rot.get('y', 0.0))
+            transform_msg.transform.rotation.z = float(rot.get('z', 0.0))
+            transform_msg.transform.rotation.w = float(rot.get('w', 1.0))
             
             # Publish transform to topic
             if controller == 'left':
@@ -265,7 +343,7 @@ class Quest3WebXRServer(Node):
             
         except Exception as e:
             logger.error(f"Error publishing {controller} controller data: {e}")
-    
+
     async def publish_controller_buttons(self, controller, buttons):
         """Publish controller button data as Joy message"""
         try:
